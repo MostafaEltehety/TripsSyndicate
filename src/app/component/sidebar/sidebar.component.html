@@ -1,0 +1,191 @@
+<!-- sidebar.component.html -->
+<div class="sidebar" [class.expanded]="isExpanded()" [class.rtl]="currentLanguage() === 'ar'" [style]="getSidebarStyles()">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon" [style]="getLogoStyles()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="3" [attr.fill]="getCurrentTheme().colors.primary"/>
+          <path d="M12 1v6m0 10v6m11-12h-6M7 12H1" [attr.stroke]="getCurrentTheme().colors.primary" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="logo-text" *ngIf="isExpanded()">
+        <span class="brand-name">Untitled UI</span>
+        <span class="domain">store.untitledui.com</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Theme Toggle -->
+      <button class="theme-toggle" (click)="toggleThemeMenu()" *ngIf="isExpanded()" [title]="currentLanguage() === 'ar' ? 'تغيير اللون' : 'Change Theme'">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="2" [attr.fill]="getCurrentTheme().colors.primary"/>
+          <path d="M8 1v2M8 13v2M15 8h-2M3 8H1M13.314 2.686l-1.414 1.414M4.1 11.9l-1.414 1.414M13.314 13.314l-1.414-1.414M4.1 4.1L2.686 2.686" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+        </svg>
+      </button>
+
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M6 4L10 8L6 12" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Theme Menu -->
+  <div class="theme-menu" *ngIf="showThemeMenu() && isExpanded()" [style]="getThemeMenuStyles()">
+    <div class="theme-menu-header">
+      <span>{{ currentLanguage() === 'ar' ? 'اختر اللون' : 'Choose Theme' }}</span>
+    </div>
+    <div class="theme-options">
+      <button
+        *ngFor="let theme of themes"
+        class="theme-option"
+        [class.active]="currentTheme() === theme.id"
+        (click)="selectTheme(theme.id)"
+        [style]="getThemeOptionStyles(theme)"
+      >
+        <div class="theme-color" [style.background]="'linear-gradient(135deg, ' + theme.colors.primary + ', ' + theme.colors.primaryDark + ')'"></div>
+        <span>{{ currentLanguage() === 'ar' ? theme.nameAr : theme.nameEn }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-container" *ngIf="isExpanded()" [style]="getSearchStyles()">
+    <div class="search-box">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="7" cy="7" r="6" [attr.stroke]="getCurrentTheme().colors.textSecondary" stroke-width="1.5"/>
+        <path d="m13 13-3-3" [attr.stroke]="getCurrentTheme().colors.textSecondary" stroke-width="1.5"/>
+      </svg>
+      <input
+        type="text"
+        [placeholder]="currentLanguage() === 'ar' ? 'بحث' : 'Search'"
+        [(ngModel)]="searchQuery"
+        [style]="getInputStyles()"
+      />
+    </div>
+  </div>
+
+  <!-- Menu Items -->
+  <nav class="menu">
+    <ul>
+      <li *ngFor="let item of menuItems" class="menu-item">
+        <div
+          class="menu-link"
+          [class.active]="activeItem() === item.id"
+          (click)="selectMenuItem(item)"
+          [style]="getMenuLinkStyles(item.id === activeItem())"
+        >
+          <span class="menu-icon" [innerHTML]="item.icon" [style.color]="getCurrentTheme().colors.text"></span>
+          <span class="menu-label" *ngIf="isExpanded()" [style.color]="getCurrentTheme().colors.text">
+            {{ currentLanguage() === 'ar' ? item.labelAr : item.labelEn }}
+          </span>
+          <span class="menu-badge" *ngIf="item.badge && isExpanded()" [style]="getBadgeStyles()">
+            {{ item.badge }}
+          </span>
+          <svg
+            class="dropdown-icon"
+            *ngIf="item.hasSubmenu && isExpanded()"
+            [class.rotated]="item.expanded"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            [attr.stroke]="getCurrentTheme().colors.text"
+          >
+            <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <!-- Submenu -->
+        <ul class="submenu" *ngIf="item.hasSubmenu && item.expanded && isExpanded()">
+          <li *ngFor="let subItem of item.submenu" class="submenu-item">
+            <div
+              class="submenu-link"
+              [class.active]="subItem.active"
+              (click)="selectSubMenuItem(subItem)"
+              [style]="getSubmenuLinkStyles(subItem.active)"
+            >
+              <span class="submenu-indicator" [style.background]="getCurrentTheme().colors.textSecondary"></span>
+              <span [style.color]="subItem.active ? getCurrentTheme().colors.text : getCurrentTheme().colors.textSecondary">{{ currentLanguage() === 'ar' ? subItem.labelAr : subItem.labelEn }}</span>
+            </div>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Bottom Section -->
+  <div class="bottom-section">
+    <!-- Inbox -->
+    <div class="menu-link" [class.active]="activeItem() === 'inbox'" (click)="setActiveItem('inbox')">
+      <span class="menu-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M2.5 7.5L10 12.5L17.5 7.5" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+          <rect x="2.5" y="5" width="15" height="10" rx="2" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="menu-label" *ngIf="isExpanded()">
+        {{ currentLanguage() === 'ar' ? 'البريد الوارد' : 'Inbox' }}
+      </span>
+      <span class="menu-badge" *ngIf="isExpanded()">2</span>
+    </div>
+
+    <!-- User Profile -->
+    <div class="user-profile" (click)="toggleUserMenu()">
+      <img src="/api/placeholder/32/32" alt="User Avatar" class="user-avatar"/>
+      <div class="user-info" *ngIf="isExpanded()">
+        <span class="user-name">
+          {{ currentLanguage() === 'ar' ? 'أحمد محمد' : 'Ahmed Mohamed' }}
+        </span>
+        <span class="user-email">ahmedexample.com</span>
+      </div>
+      <svg class="dropdown-icon" *ngIf="isExpanded()" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M4 6L8 10L12 6" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- User Menu Dropdown -->
+    <div class="user-menu" *ngIf="showUserMenu() && isExpanded()">
+      <div class="user-menu-item" (click)="handleUserAction('profile')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="5" r="2.5" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+          <path d="M3 14c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+        </svg>
+        <span>{{ currentLanguage() === 'ar' ? 'عرض الملف الشخصي' : 'View profile' }}</span>
+      </div>
+      <div class="user-menu-item" (click)="handleUserAction('settings')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="3" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+          <path d="M8 1v2M8 13v2M15 8h-2M3 8H1" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+        </svg>
+        <span>{{ currentLanguage() === 'ar' ? 'إعدادات الحساب' : 'Account settings' }}</span>
+      </div>
+      <div class="user-menu-item" (click)="handleUserAction('analytics')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="3" y="11" width="2" height="4" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+          <rect x="7" y="7" width="2" height="8" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+          <rect x="11" y="3" width="2" height="12" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+        </svg>
+        <span>{{ currentLanguage() === 'ar' ? 'التحليلات' : 'Analytics' }}</span>
+      </div>
+      <hr class="divider">
+      <div class="user-menu-item logout" (click)="handleUserAction('logout')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M6 15H3a2 2 0 01-2-2V3a2 2 0 012-2h3M13 11l3-3-3-3M16 8H6" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+        </svg>
+        <span>{{ currentLanguage() === 'ar' ? 'تسجيل الخروج' : 'Log out' }}</span>
+        <span class="version">v3.6</span>
+      </div>
+    </div>
+
+    <!-- Language Toggle -->
+    <button class="lang-toggle" (click)="toggleLanguage()" *ngIf="isExpanded()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="6" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+        <path d="M2 8h12M8 2c-1.5 2-1.5 6 0 8M8 2c1.5 2 1.5 6 0 8" [attr.stroke]="getCurrentTheme().colors.text" stroke-width="1.5"/>
+      </svg>
+      {{ currentLanguage() === 'ar' ? 'English' : 'العربية' }}
+    </button>
+  </div>
+</div>
